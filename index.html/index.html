@@ -675,7 +675,7 @@ async function loadState() {
   } catch (e) {
     console.error('स्टेट लोडिंग में समस्या:', e);
   }
-  return null; // डिफ़ॉल्ट स्टेट लोड करें
+  return defaultstate; // डिफ़ॉल्ट स्टेट लोड करें
 }
        async function saveState() {
   try {
