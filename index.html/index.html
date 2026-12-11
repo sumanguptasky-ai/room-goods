@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -669,14 +669,27 @@
             }
         }
 
-        // Save State to localStorage
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (err) {
-                showToast('Error saving data to local storage.', 'error');
-            }
-        }
+       async function saveState() {
+  try {
+    // 1. लोकल स्टोरेज में सेव करें
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    // 2. साथ ही GitHub Gist पर भी अपडेट करें
+    await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${GITHUB_TOKEN}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        files: { 'expenses.json': { content: JSON.stringify(state) } }
+      })
+    });
+    console.log("GitHub पर भी डेटा सिंक हो गया!");
+  } catch (e) {
+    console.error('सिंक करने में समस्या आई:', e);
+  }
+}
 
         // Toast Notification (Replaces alert)
         function showToast(message, type = 'success') {
