@@ -653,22 +653,30 @@
             return `${yyyy}-${mm}-${dd}`;
         }
 
-        // Load State from localStorage
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return JSON.parse(JSON.stringify(defaultState));
-                const parsed = JSON.parse(raw);
-                return {
-                    ...JSON.parse(JSON.stringify(defaultState)),
-                    ...parsed
-                };
-            } catch (err) {
-                console.error('Failed to load state:', err);
-                return JSON.parse(JSON.stringify(defaultState));
-            }
-        }
+async function loadState() {
+  try {
+    // 1. सबसे पहले GitHub Gist से ताज़ा डेटा लोड करें
+    try {
+      const resp = await fetch(`https://api.github.com/gists/${GIST_ID}`);
+      if (resp.ok) {
+        const data = await resp.json();
+        const content = data.files['expenses.json'].content;
+        return JSON.parse(content);
+      }
+    } catch (e) {
+      console.warn('Gist से लोड नहीं हुआ, लोकल स्टोरेज ट्राई कर रहे हैं।');
+    }
 
+    // 2. Gist न चले तो लोकल स्टोरेज यूज़ करें
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      return JSON.parse(raw);
+    }
+  } catch (e) {
+    console.error('स्टेट लोडिंग में समस्या:', e);
+  }
+  return null; // डिफ़ॉल्ट स्टेट लोड करें
+}
        async function saveState() {
   try {
     // 1. लोकल स्टोरेज में सेव करें
